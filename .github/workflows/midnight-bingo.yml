@@ -1,24 +1,27 @@
 name: JPS Safety BINGO midnight draw
+
 on:
   schedule:
-    # Check hourly at :17 UTC. Python only draws during 00:00-00:59 America/New_York.
-    # This handles EST/EDT without manually changing cron expressions.
     - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       action:
-        description: 'draw (only at midnight ET), or reset game'
+        description: 'Draw, force draw, or reset game'
         required: true
         default: 'draw'
         type: choice
         options:
           - draw
+          - force
           - reset
+
 permissions:
   contents: write
+
 concurrency:
   group: jps-bingo-state
   cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -26,14 +29,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Draw or reset
         env:
           ACTION: ${{ github.event.inputs.action }}
         run: |
-          if [ "$ACTION" = "reset" ]; then python draw.py --reset; else python draw.py; fi
+          if [ "$ACTION" = "reset" ]; then
+            python draw.py --reset
+          elif [ "$ACTION" = "force" ]; then
+            python draw.py --force
+          else
+            python draw.py
+          fi
+
       - name: Commit updated state if changed
         run: |
           if ! git diff --quiet -- state.json; then

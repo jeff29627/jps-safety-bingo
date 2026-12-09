@@ -1,8 +1,16 @@
+
 {
-  "game_id": 1,
+  "game_id": 2,
   "started_at": "2026-11-06",
   "last_draw_date": "2026-12-09",
+  "winners": [
+    {
+      "game": 1,
+      "name": "Ricky Smith"
+    }
+  ],
   "draws": [
+
     {
       "number": 6,
       "ball": "B-6",
